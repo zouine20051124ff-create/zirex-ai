@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sawt AI</title>
+<meta name="claude:search" content="Zirex AI, a voice assistant page. A person speaks or types a question in Darija, Arabic, French, English or other languages, and the AI answers in text and reads the answer aloud. Large round microphone button on a white and red design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f7f5f5;--line:#e8e2e3;--ink:#1d1214;--mute:#6f6264;--red:#c8102e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Tajawal,system-ui,sans-serif}
+main{max-width:46rem;height:100%;margin:auto;display:flex;flex-direction:column;padding:0 1rem}
+header{display:flex;align-items:center;gap:.6rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+h1{font-size:1.25rem;margin:0;margin-inline-end:auto}
+#scroll{flex:1;overflow-y:auto;padding:1rem 0}
+#empty{text-align:center;padding-top:8vh}
+#empty h2{font-size:1.9rem;margin:0}#empty p{color:var(--mute);margin:.3rem 0 1.5rem}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+#chat{display:flex;flex-direction:column;gap:.8rem}
+.m{padding:.65rem 1rem;border-radius:1rem;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;max-width:85%;align-self:flex-start}
+.me{align-self:flex-end;background:var(--red);color:#fff}
+#status{margin:0;text-align:center;min-height:1.6em;font-size:.9rem;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:2rem;padding:.35rem;margin-bottom:.8rem;box-shadow:0 4px 18px #5a0b1614}
+.bar:focus-within{border-color:var(--red)}
+input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:inherit;padding:0 .8rem}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:2rem;padding:.3rem .8rem;cursor:pointer}
+.round{width:2.8rem;height:2.8rem;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}
+#send{background:var(--red);border-color:var(--red);color:#fff}
+#mic.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 .35rem #c8102e33}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#call{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:env(safe-area-inset-top,0px) 1rem env(safe-area-inset-bottom,0px)}
+#call h2,#call p{margin:.3rem}
+#orb{width:9rem;height:9rem;margin:1.5rem;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:3rem;animation:ring 1.6s infinite}
+@keyframes ring{from{box-shadow:0 0 0 0 #c8102e66}to{box-shadow:0 0 0 2.5rem #c8102e00}}
+@media(prefers-reduced-motion:reduce){#orb{animation:none}}
+#cap{color:var(--mute);min-height:3.3em;max-width:30rem;max-height:6.6em;overflow:auto}
+#hang{background:var(--red);color:#fff;padding:.6rem 1.6rem}
+</style>
+</head>
+<body>
+<main dir="rtl">
+<header><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C15.4 3 3 14.6 3 30c0 7.2 2.8 13.5 7.6 18.3L7 61l14.2-5.6C24.6 56.5 28.2 57 32 57c16.6 0 29-11.6 29-27S48.600 3 32 3z" fill="#c8102e"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M16 26v8M24 20v20M32 14v32M40 20v20M48 26v8"/></g></svg><h1 dir="ltr">Zirex AI</h1>
+<select id="lang" aria-label="اللغة"><option value="ar-MA">الدارجة</option><option value="ar-SA">العربية</option><option value="fr-FR">Français</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="de-DE">Deutsch</option><option value="it-IT">Italiano</option><option value="pt-BR">Português</option><option value="nl-NL">Nederlands</option><option value="tr-TR">Türkçe</option><option value="ru-RU">Русский</option><option value="zh-CN">中文</option><option value="ja-JP">日本語</option></select>
+<button id="callbtn" hidden>📞 عيط</button><button id="stop">سكت الصوت</button></header>
+<div id="scroll">
+<div id="empty"><h2>كيفاش نقدر نعاونك؟</h2><p>هضر ولا كتب، وغادي نجاوبك بالصوت.</p>
+<div class="chips"><button>عطيني وصفة ساهلة للعشا</button><button>شرح ليا الذكاء الاصطناعي</button><button>عاوني نكتب رسالة للخدمة</button></div></div>
+<div id="chat" aria-live="polite"></div></div>
+<p id="status"></p>
+<div class="bar"><input id="q" dir="auto" placeholder="كتب السؤال ديالك" aria-label="السؤال">
+<button id="mic" class="round" aria-label="هضر" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button id="send" class="round" aria-label="صيفط"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+</main>
+<div id="call" dir="rtl" role="dialog" aria-label="مكالمة" hidden><h2 dir="ltr">Zirex AI</h2><p id="time">00:00</p><div id="orb">🎙️</div><p id="cs" aria-live="polite"></p><p id="cap" dir="auto"></p><div class="chips"><button id="cut">قاطعو</button><button id="resume" hidden>كمل السمع</button><button id="hang">قطع الخط</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const names={'ar-MA':'Moroccan Darija written in Arabic script','ar-SA':'Modern Standard Arabic','fr-FR':'French','en-US':'English','es-ES':'Spanish','de-DE':'German','it-IT':'Italian','pt-BR':'Portuguese','nl-NL':'Dutch','tr-TR':'Turkish','ru-RU':'Russian','zh-CN':'Chinese (Mandarin)','ja-JP':'Japanese'};
+let history=[],busy=false,ai=null,dict=null,listening=false,heard='';
+const say=t=>$('status').textContent=t;
+function add(text,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.dir='auto';d.textContent=text;$('empty').hidden=true;$('chat').append(d);d.scrollIntoView({block:'nearest'});return d}
+async function speak(t){
+  if(!window.speechSynthesis){say('هاد المتصفح ما كيقراش بالصوت.');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t),l=$('lang').value,v=speechSynthesis.getVoices();
+  u.lang=l;
+  const voice=v.find(x=>x.lang.replace('_','-')===l)||v.find(x=>x.lang.startsWith(l.slice(0,2)));
+  if(voice)u.voice=voice;
+  else if(v.length){say('ما لقيتش صوت ديال هاد اللغة فجهازك.');if(call)$('cs').textContent='ما كاينش صوت ديال هاد اللغة فجهازك.'}
+  if(!voice&&v.length&&l.startsWith('ar')&&ai){
+    const fr=v.find(x=>x.lang.startsWith('fr')),wasCall=call;
+    if(fr){
+      try{
+        const r=await ai('Transliterate this Arabic text into Latin letters with French spelling, so that a French text-to-speech voice pronounces it as close to the Arabic as possible. No digits used as letters. Output only the transliteration.\n\n'+t,{cache:false});
+        u.text=r.text;u.voice=fr;u.lang=fr.lang;
+      }catch(e){}
+      if(wasCall&&!call)return;
+    }
+  }
+  return new Promise(done=>{
+    const end=()=>{clearInterval(w);done()};
+    const w=setInterval(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)end()},1500);
+    u.onend=u.onerror=end;speechSynthesis.speak(u);
+  });
+}
+async function ask(text){
+  text=text.trim();
+  if(!text||busy)return;
+  if(!ai){say('الذكاء الاصطناعي ما متوفرش هنا. حل الصفحة فـ claude.ai.');return}
+  const inCall=call;
+  busy=true;$('q').value='';say('كنفكر...');
+  add(text,true);const out=add('...');
+  const msgs=[...history.slice(-10),{role:'user',content:text}];
+  const rules='You are Zirex AI, a helpful voice assistant. Reply in '+names[$('lang').value]+'. Keep it short (under 80 words), plain spoken sentences, no markdown, no emoji.';
+  const send=msgs.map((m,i)=>i===0?{role:m.role,content:rules+'\n\n'+m.content}:m);
+  try{
+    const r=await ai(send,{cache:false,onText:({text})=>out.textContent=text});
+    out.textContent=r.text;history=[...msgs,{role:'assistant',content:r.text}];say('');busy=false;
+    if(inCall){if(!call)return;$('cs').textContent='كنهضر...';$('cap').textContent=r.text}
+    await speak(r.text);return;
+  }catch(e){out.remove();$('q').value=text;say(e.code==='rate_limited'?'بزاف ديال الأسئلة، تسنى شوية.':'ما قدرتش نجاوب. عاود جرب.')}
+  busy=false;
+}
+$('send').onclick=()=>{unlock();ask($('q').value)};
+$('q').onkeydown=e=>{if(e.key==='Enter'){unlock();ask(e.target.value)}};
+$('stop').onclick=()=>window.speechSynthesis&&speechSynthesis.cancel();
+function unlock(){if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''))}
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{unlock();ask(b.textContent)});
+function idle(){listening=false;$('mic').classList.remove('on')}
+$('mic').onclick=async()=>{
+  try{
+    if(listening){await dict.stop();idle();const t=heard;heard='';ask(t);return}
+    window.speechSynthesis&&speechSynthesis.cancel();unlock();
+    heard='';const p=dict.start();listening=true;$('mic').classList.add('on');say('كنسمعك... برك مرة أخرى منين تسالي.');await p;
+  }catch(e){idle();say('الميكرو ما خدامش. كتب السؤال.')}
+};
+let greeting,call=false,deaf=true,buf='',part='',timer,clock;
+const listen=()=>{deaf=false;buf=part='';$('cs').textContent='كنسمعك...'};
+async function turn(){
+  const t=(buf+' '+part).trim();
+  if(!t||!call)return;
+  deaf=true;buf=part='';$('cs').textContent='كنفكر...';$('cap').textContent=t;
+  await ask(t);
+  const failed=$('q').value===t;
+  setTimeout(()=>{if(!call)return;listen();if(failed){$('q').value='';$('cap').textContent=$('status').textContent}},500);
+}
+function hear(text,final){
+  if(deaf)return;
+  if(final){buf+=' '+text;part=''}else part=text;
+  $('cap').textContent=(buf+' '+part).trim();
+  clearTimeout(timer);timer=setTimeout(turn,1800);
+}
+function connect(){
+  $('resume').hidden=true;
+  const started=dict.start();
+  Promise.all([started,greeting]).then(()=>{if(call)listen()}).catch(()=>{deaf=true;$('cs').textContent='الميكرو ما خدامش.';$('resume').hidden=false});
+}
+function hang(){
+  call=false;deaf=true;clearTimeout(timer);clearInterval(clock);$('call').hidden=true;
+  window.speechSynthesis&&speechSynthesis.cancel();dict.stop().catch(()=>{});say('');
+}
+$('callbtn').onclick=()=>{
+  if(listening||busy)return;
+  window.speechSynthesis&&speechSynthesis.cancel();unlock();
+  call=true;$('call').hidden=false;$('cap').textContent='';$('time').textContent='00:00';
+  const t0=Date.now();
+  clock=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('time').textContent=[s/60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')},1000);
+  const l=$('lang').value;
+  const hello={'ar-MA':'السلام، أنا كنسمعك. كيفاش نقدر نعاونك؟','ar-SA':'مرحبا، أنا أسمعك. كيف يمكنني مساعدتك؟','fr-FR':'Bonjour, je vous écoute.','en-US':'Hello, I am listening.','es-ES':'Hola, te escucho.','de-DE':'Hallo, ich höre zu.','it-IT':'Ciao, ti ascolto.','pt-BR':'Olá, estou ouvindo.','nl-NL':'Hallo, ik luister.','tr-TR':'Merhaba, seni dinliyorum.','ru-RU':'Здравствуйте, я слушаю.','zh-CN':'你好，我在听。','ja-JP':'こんにちは、聞いています。'}[l];
+  deaf=true;$('cs').textContent='كنهضر...';$('cap').textContent=hello;
+  greeting=speak(hello);
+  connect();
+};
+$('resume').onclick=()=>{greeting=null;connect()};
+$('hang').onclick=hang;
+$('cut').onclick=()=>window.speechSynthesis&&speechSynthesis.cancel();
+(async()=>{
+  if(!window.claude){say('حل الصفحة فـ claude.ai باش تخدم.');return}
+  ai=await claude.use('sample');
+  dict=await claude.use('dictation');
+  if(!dict){say('الميكرو ما متوفرش فهاد المتصفح، ولكن تقدر تكتب.');return}
+  $('mic').hidden=false;$('callbtn').hidden=!ai;
+  dict.onPartial(({text})=>{if(call)hear(text);else $('q').value=(heard+' '+text).trim()});
+  dict.onFinal(({text})=>{if(call){hear(text,true);return}heard=(heard+' '+text).trim();$('q').value=heard});
+  dict.onState(({state,reason})=>{if(call){if(state==='idle'){deaf=true;clearTimeout(timer);$('cs').textContent='السمع وقف.';$('resume').hidden=false}return}if(state==='idle'&&listening&&reason!=='stopped'){idle();say('')}});
+})();
+</script>
+</body>
+</html>
